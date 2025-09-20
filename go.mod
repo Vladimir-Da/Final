@@ -1,10 +1,11 @@
-module final
+module Final
 
 go 1.23.0
 
 toolchain go1.24.6
 
 require (
+	github.com/gorilla/mux v1.8.1
 	github.com/jmoiron/sqlx v1.4.0
 	github.com/stretchr/testify v1.11.0
 	modernc.org/sqlite v1.38.2

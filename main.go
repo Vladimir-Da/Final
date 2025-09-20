@@ -1,30 +1,40 @@
 package main
 
 import (
-	env "final/utilis"
+	"Final/env"
+	"Final/pkg/api"
+	"Final/pkg/db"
 	"log"
 	"net/http"
-	"os"
+
+	"github.com/gorilla/mux"
 )
 
+const envPort = "TODO_PORT"
 const defaultPort = "7540"
-
-// set port from enviroment , or set defaul value(7540)
-func GetOrDefault(envString, defaultPort string) string {
-	port := os.Getenv(envString)
-	if port == "" {
-		return defaultPort
-	}
-	return port
-}
+const defaulDbFile = "scheduler.db"
+const webDir = "./web"
 
 func main() {
-	port := env.CheckEnv("TODO_PORT", defaultPort)
-	webDir := "./web"
-	http.Handle("/", http.FileServer(http.Dir(webDir)))
-	err := http.ListenAndServe(":"+port, nil)
+	//Db init
+	err := db.Init(defaulDbFile)
 	if err != nil {
-		log.Fatalf("Error, can't start server: %v", err)
+		log.Fatalf("Failed to initialize database: %v", err)
 	}
+	defer db.Close()
 
+	//Router init
+	router := mux.NewRouter()
+	//Hendlers init
+	api.Init(router)
+	//static user interface init
+	router.PathPrefix("/").Handler(http.FileServer(http.Dir(webDir)))
+	//check env port
+	port := env.CheckEnv(envPort, defaultPort)
+	//start server
+	log.Printf("Server starting on port %s", port)
+	err = http.ListenAndServe(":"+port, router)
+	if err != nil {
+		log.Fatalf("Failed to start server: %v", err)
+	}
 }
